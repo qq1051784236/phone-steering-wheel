@@ -90,6 +90,9 @@ public final class ControlView extends View {
     private float cx, cy, R;
     private RectF rThrottle = new RectF();
     private RectF rBrake = new RectF();
+    /** 踏板的触摸命中区（比视觉区域外扩 14dp，按偏一点也算踩到） */
+    private final RectF rThrottleHit = new RectF();
+    private final RectF rBrakeHit = new RectF();
     private final java.util.List<Btn> btns = new java.util.ArrayList<Btn>();
 
     // ---------- 状态 ----------
@@ -437,7 +440,7 @@ public final class ControlView extends View {
         if (w <= 0 || h <= 0) return;
 
         float pad = 10 * dp;
-        float pedW = Math.min(106 * dp, w * 0.115f);
+        float pedW = Math.min(130 * dp, w * 0.145f);   // 踏板加宽
         float pedBot = h - pad;
 
         // ---------- 按键直径自适应 ----------
@@ -459,7 +462,7 @@ public final class ControlView extends View {
             }
         }
 
-        float clusterTop = pad + bs / 2f + 52 * dp;
+        float clusterTop = pad + bs / 2f + 46 * dp;
         float rowY2 = clusterTop + bs + bgap;
         float leftCx1 = pad + pedW * 0.28f;
         float leftCx2 = pad + pedW * 0.72f;
@@ -488,7 +491,7 @@ public final class ControlView extends View {
         float centerR = w - pad - pedW - 12 * dp;
         float centerW = Math.max(120 * dp, centerR - centerL);
 
-        float padW = Math.min(200 * dp, centerW * 0.32f);
+        float padW = Math.min(148 * dp, centerW * 0.25f);   // 鼠标板缩小
         float stripW = bs + 6 * dp;
         float wheelL = centerL + padW + 16 * dp;
         float wheelR = centerR - stripW - 12 * dp;
@@ -499,8 +502,8 @@ public final class ControlView extends View {
         R = Math.min(wheelW * 0.5f * 0.98f, h * 0.40f);
 
         // 鼠标触摸板：方向盘左侧
-        float padTop = Math.max(pad + 34 * dp, cy - R * 0.98f);
-        float padBottom = Math.min(pedBot - 4 * dp, cy + R * 0.98f);
+        float padTop = Math.max(pad + 30 * dp, cy - R * 0.70f);
+        float padBottom = Math.min(pedBot - 6 * dp, cy + R * 0.70f);
         rMousePad.set(centerL, padTop, centerL + padW, padBottom);
 
         // 右侧功能竖列：方向盘右侧
@@ -538,7 +541,7 @@ public final class ControlView extends View {
         // ---------- 踏板：刹车最左、油门最右 ----------
         float barL = pad;
         float barR = w - pad - pedW;
-        float pedalTop = Math.max(pad + 4 * bs + 24 * dp, h * 0.42f);
+        float pedalTop = Math.max(clusterTop + 2 * bs + bgap + 10 * dp, h * 0.40f);   // 踏板加高
         if (pedalTop > pedBot - 100 * dp) pedalTop = pedBot - 100 * dp;
         if (prefs.leftHanded) {
             rThrottle = new RectF(barL, pedalTop, barL + pedW, pedBot);
@@ -547,6 +550,13 @@ public final class ControlView extends View {
             rBrake = new RectF(barL, pedalTop, barL + pedW, pedBot);
             rThrottle = new RectF(barR, pedalTop, barR + pedW, pedBot);
         }
+
+        // 命中区外扩 14dp：踩偏一点也能踩到
+        float hitPad = 14 * dp;
+        rBrakeHit.set(rBrake);
+        rBrakeHit.inset(-hitPad, -hitPad);
+        rThrottleHit.set(rThrottle);
+        rThrottleHit.inset(-hitPad, -hitPad);
     }
 
     // ------------------------------------------------------------------
@@ -847,13 +857,13 @@ public final class ControlView extends View {
                 return;
             }
         }
-        // 踏板
-        if (rThrottle.contains(x, y)) {
+        // 踏板（用外扩后的命中区，按偏一点也能踩到）
+        if (rThrottleHit.contains(x, y)) {
             throttlePointer = id;
             setThrottle(y);
             return;
         }
-        if (rBrake.contains(x, y)) {
+        if (rBrakeHit.contains(x, y)) {
             brakePointer = id;
             setBrake(y);
             return;
