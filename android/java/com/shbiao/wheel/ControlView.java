@@ -195,19 +195,22 @@ public final class ControlView extends View {
     private void buildButtons() {
         btns.clear();
         if (!parseBtnList(prefs.btnList)) {
-            // 默认一组 ETS2 常用功能键（都走键盘通道，和手柄同时工作）
-            btns.add(new Btn("发动机", ACTION_KEY_BASE + 0));   // E
-            btns.add(new Btn("手刹", ACTION_KEY_BASE + 1));     // 空格
-            btns.add(new Btn("车灯", ACTION_KEY_BASE + 2));     // L
-            btns.add(new Btn("雨刷", ACTION_KEY_BASE + 3));     // P
+            // 顺序 = 默认布局：左簇 4、右簇 4、右侧竖列 5
+            // 左簇（转向灯/灯光，左手拇指）
             btns.add(new Btn("左转灯", ACTION_KEY_BASE + 4));   // [
             btns.add(new Btn("右转灯", ACTION_KEY_BASE + 5));   // ]
+            btns.add(new Btn("车灯", ACTION_KEY_BASE + 2));     // L
+            btns.add(new Btn("雨刷", ACTION_KEY_BASE + 3));     // P
+            // 右簇（行驶控制，右手拇指）
+            btns.add(new Btn("手刹", ACTION_KEY_BASE + 1));     // 空格
+            btns.add(new Btn("升挡", ACTION_KEY_BASE + 10));    // Shift
+            btns.add(new Btn("降挡", ACTION_KEY_BASE + 11));    // Ctrl
+            btns.add(new Btn("发动机", ACTION_KEY_BASE + 0));   // E
+            // 右侧竖列（菜单/视角）
             btns.add(new Btn("交互", ACTION_KEY_BASE + 6));     // Enter
             btns.add(new Btn("挂车", ACTION_KEY_BASE + 7));     // T
             btns.add(new Btn("车内视角", ACTION_KEY_BASE + 8)); // 1
             btns.add(new Btn("高空视角", ACTION_KEY_BASE + 9)); // 3
-            btns.add(new Btn("升挡", ACTION_KEY_BASE + 10));    // Shift
-            btns.add(new Btn("降挡", ACTION_KEY_BASE + 11));    // Ctrl
             btns.add(new Btn("设置", ACTION_GEAR));
         }
     }
@@ -417,6 +420,17 @@ public final class ControlView extends View {
         computeLayout();
     }
 
+    /** 默认布局的按钮顺序：左簇 4 个、右簇 4 个、右侧竖列 5 个 */
+    private static final int[] LAYOUT_LEFT = {0, 1, 2, 3};
+    private static final int[] LAYOUT_RIGHT = {4, 5, 6, 7};
+    private static final int[] LAYOUT_STRIP = {8, 9, 10, 11, 12};
+
+    /**
+     * 布局：
+     *   左边一条：2×2 功能键 + 刹车条
+     *   右边一条：2×2 功能键 + 油门条
+     *   中间：鼠标触摸板 | 方向盘 | 功能竖列
+     */
     private void computeLayout() {
         float w = getWidth();
         float h = getHeight();
@@ -424,54 +438,94 @@ public final class ControlView extends View {
 
         float pad = 10 * dp;
         float pedW = Math.min(106 * dp, w * 0.115f);
-
-        // 按键尺寸自适应：按钮越多行数越多，自动缩小直到按键区 + 踏板塞得下
-        int rows = Math.max(1, (btns.size() + 2) / 3);
-        float bs = 50 * dp;
-        float bgap = 9 * dp;
-        float rowGap = 10 * dp;
-        float pedTop = pad + rows * bs + (rows - 1) * rowGap + 12 * dp;
-        for (int i = 0; i < 14; i++) {
-            pedTop = pad + rows * bs + (rows - 1) * rowGap + 12 * dp;
-            if (h - pad - pedTop >= 150 * dp) break;
-            if (bs <= 26 * dp) break;
-            bs *= 0.93f;
-            bgap = bs * 0.18f;
-            rowGap = bs * 0.2f;
-        }
-
-        // 按键列（3 列）：右手模式贴右，左手模式贴左
-        float colW = 3 * bs + 2 * bgap;
-        float colRight;
-        float colLeft;
-        if (prefs.leftHanded) {
-            colLeft = pad;
-            colRight = colLeft + colW;
-        } else {
-            colRight = w - pad;
-            colLeft = colRight - colW;
-        }
         float pedBot = h - pad;
-        if (pedTop > pedBot - 110 * dp) pedTop = pedBot - 110 * dp;
 
-        // 按键坐标：默认 3 列网格（行数随按钮数增长）；自定义过的按屏幕比例还原
-        float gx0 = colLeft + (colW - (3 * bs + 2 * bgap)) / 2f + bs / 2f;
-        float rowY0 = pad + bs / 2f;
-        for (int i = 0; i < btns.size(); i++) {
-            Btn b = btns.get(i);
+        // ---------- 按键直径自适应 ----------
+        float bs = Math.min(46 * dp, pedW * 0.44f);
+        for (int i = 0; i < 12; i++) {
+            if (bs <= 26 * dp) break;
+            float need = 14 * dp + 2 * bs + bs * 0.22f;      // 上下两行 + 间距
+            if (h - pad - (need + 120 * dp) >= 120 * dp) break;
+            bs *= 0.94f;
+        }
+        float bgap = bs * 0.22f;
+
+        // ---------- 按钮位置：自定义过的优先，否则按默认布局 ----------
+        for (Btn b : btns) {
             b.r = bs / 2f;
             if (b.fx >= 0f) {
                 b.x = Proto.clamp(b.fx * w, b.r + 2 * dp, w - b.r - 2 * dp);
                 b.y = Proto.clamp(b.fy * h, b.r + 2 * dp, h - b.r - 2 * dp);
-            } else {
-                int col = i % 3;
-                int row = i / 3;
-                b.x = gx0 + col * (bs + bgap);
-                b.y = rowY0 + row * (bs + rowGap);
             }
         }
 
-        // 编辑模式底部的「完成 / 重置」
+        float clusterTop = pad + bs / 2f + 52 * dp;
+        float rowY2 = clusterTop + bs + bgap;
+        float leftCx1 = pad + pedW * 0.28f;
+        float leftCx2 = pad + pedW * 0.72f;
+        float rightCx1 = w - pad - pedW * 0.72f;
+        float rightCx2 = w - pad - pedW * 0.28f;
+
+        for (int k = 0; k < LAYOUT_LEFT.length; k++) {
+            int idx = LAYOUT_LEFT[k];
+            if (idx >= btns.size()) break;
+            Btn b = btns.get(idx);
+            if (b.fx >= 0f) continue;
+            b.x = (k % 2 == 0) ? leftCx1 : leftCx2;
+            b.y = (k / 2 == 0) ? clusterTop : rowY2;
+        }
+        for (int k = 0; k < LAYOUT_RIGHT.length; k++) {
+            int idx = LAYOUT_RIGHT[k];
+            if (idx >= btns.size()) break;
+            Btn b = btns.get(idx);
+            if (b.fx >= 0f) continue;
+            b.x = (k % 2 == 0) ? rightCx1 : rightCx2;
+            b.y = (k / 2 == 0) ? clusterTop : rowY2;
+        }
+
+        // ---------- 中间区域 ----------
+        float centerL = pad + pedW + 12 * dp;
+        float centerR = w - pad - pedW - 12 * dp;
+        float centerW = Math.max(120 * dp, centerR - centerL);
+
+        float padW = Math.min(200 * dp, centerW * 0.32f);
+        float stripW = bs + 6 * dp;
+        float wheelL = centerL + padW + 16 * dp;
+        float wheelR = centerR - stripW - 12 * dp;
+        float wheelW = Math.max(100 * dp, wheelR - wheelL);
+
+        cx = (wheelL + wheelR) / 2f;
+        cy = h * 0.52f;
+        R = Math.min(wheelW * 0.5f * 0.98f, h * 0.40f);
+
+        // 鼠标触摸板：方向盘左侧
+        float padTop = Math.max(pad + 34 * dp, cy - R * 0.98f);
+        float padBottom = Math.min(pedBot - 4 * dp, cy + R * 0.98f);
+        rMousePad.set(centerL, padTop, centerL + padW, padBottom);
+
+        // 右侧功能竖列：方向盘右侧
+        float stripCx = centerR - stripW / 2f;
+        float stripTop = Math.max(pad + bs / 2f + 6 * dp, cy - R * 0.78f);
+        float availH = (pedBot - 6 * dp) - stripTop;
+        float stripStep = bs;
+        if (availH < bs * 5) stripStep = Math.max(bs * 0.8f, availH / 5f);
+        for (int k = 0; k < LAYOUT_STRIP.length; k++) {
+            int idx = LAYOUT_STRIP[k];
+            if (idx >= btns.size()) break;
+            Btn b = btns.get(idx);
+            if (b.fx >= 0f) continue;
+            b.x = stripCx;
+            b.y = stripTop + k * stripStep;
+        }
+        // 超出 13 个的按钮继续往下排
+        for (int i = 13; i < btns.size(); i++) {
+            Btn b = btns.get(i);
+            if (b.fx >= 0f) continue;
+            b.x = stripCx;
+            b.y = Math.min(pedBot - b.r - 4 * dp, stripTop + (i - 8) * stripStep);
+        }
+
+        // ---------- 编辑模式底部按钮 ----------
         float ebw = 108 * dp;
         float ebh = 42 * dp;
         float egap = 14 * dp;
@@ -481,31 +535,18 @@ public final class ControlView extends View {
         editResetRect.set(ebx + ebw + egap, eby, ebx + ebw * 2 + egap, eby + ebh);
         editAddRect.set(ebx - ebw - egap, eby, ebx - egap, eby + ebh);
 
-        // 踏板：刹车在屏幕最左、油门在最右（左手模式镜像）
+        // ---------- 踏板：刹车最左、油门最右 ----------
         float barL = pad;
         float barR = w - pad - pedW;
+        float pedalTop = Math.max(pad + 4 * bs + 24 * dp, h * 0.42f);
+        if (pedalTop > pedBot - 100 * dp) pedalTop = pedBot - 100 * dp;
         if (prefs.leftHanded) {
-            rThrottle = new RectF(barL, pedTop, barL + pedW, pedBot);
-            rBrake = new RectF(barR, pedTop, barR + pedW, pedBot);
+            rThrottle = new RectF(barL, pedalTop, barL + pedW, pedBot);
+            rBrake = new RectF(barR, pedalTop, barR + pedW, pedBot);
         } else {
-            rBrake = new RectF(barL, pedTop, barL + pedW, pedBot);
-            rThrottle = new RectF(barR, pedTop, barR + pedW, pedBot);
+            rBrake = new RectF(barL, pedalTop, barL + pedW, pedBot);
+            rThrottle = new RectF(barR, pedalTop, barR + pedW, pedBot);
         }
-
-        // 方向盘放在两根踏板之间
-        float regionL;
-        float regionR;
-        if (prefs.leftHanded) {
-            regionL = colRight + 16 * dp;
-            regionR = barR - 16 * dp;
-        } else {
-            regionL = barL + pedW + 16 * dp;
-            regionR = colLeft - 16 * dp;
-        }
-        float availW = Math.max(120 * dp, regionR - regionL);
-        cx = (regionL + regionR) / 2f;
-        cy = h * 0.5f;
-        R = Math.min(availW * 0.5f * 0.98f, h * 0.415f);
     }
 
     // ------------------------------------------------------------------
@@ -751,7 +792,42 @@ public final class ControlView extends View {
         return true;
     }
 
+    // ---------- 鼠标触摸板 ----------
+    /** 触摸板区域 */
+    private final RectF rMousePad = new RectF();
+    /** 触摸板灵敏度（手指移动 1px → 光标移动多少 px） */
+    private static final float MOUSE_GAIN = 1.6f;
+    private int padPointer = -1;
+    private int padFingers;
+    private float padLastX, padLastY;
+    private float padDownX, padDownY;
+    private long padDownAt;
+    private boolean padMoved;
+    /** 触摸板上按下了两根手指（松手判定右键） */
+    private boolean padTwoFinger;
+    private int mouseAccX, mouseAccY;
+    private long mouseLeftUntil, mouseRightUntil;
+
     private void handleDown(int id, float x, float y) {
+        // 鼠标触摸板（优先判定，它和别的区域不重叠）
+        if (rMousePad.contains(x, y)) {
+            padFingers++;
+            if (padPointer < 0) {
+                padPointer = id;
+                padLastX = x;
+                padLastY = y;
+                padDownX = x;
+                padDownY = y;
+                padDownAt = SystemClock.elapsedRealtime();
+                padMoved = false;
+                padTwoFinger = false;
+                if (prefs.haptics) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+            } else {
+                padTwoFinger = true; // 第二根手指 → 双指手势（不算移动）
+            }
+            invalidate();
+            return;
+        }
         // 功能键
         for (Btn b : btns) {
             if (dist(x, y, b.x, b.y) <= b.r) {
@@ -796,7 +872,9 @@ public final class ControlView extends View {
     }
 
     private void handleMove(int id, float x, float y) {
-        if (id == throttlePointer) {
+        if (id == padPointer) {
+            handlePadMove(id, x, y);
+        } else if (id == throttlePointer) {
             setThrottle(y);
         } else if (id == brakePointer) {
             setBrake(y);
@@ -821,7 +899,52 @@ public final class ControlView extends View {
         }
     }
 
+    private void handlePadMove(int id, float x, float y) {
+        if (id != padPointer) return;
+        if (padFingers > 1) {
+            // 双指：不驱动光标；但移动超过阈值就不算"轻点"，避免双指滑动误触发右键
+            if (dist(x, y, padDownX, padDownY) > 18 * dp) padMoved = true;
+            return;
+        }
+        float dx = x - padLastX;
+        float dy = y - padLastY;
+        padLastX = x;
+        padLastY = y;
+        if (dist(x, y, padDownX, padDownY) > 7 * dp) padMoved = true;
+        if (!padMoved) return;
+        mouseAccX += Math.round(dx * MOUSE_GAIN);
+        mouseAccY += Math.round(dy * MOUSE_GAIN);
+    }
+
     private void handleUp(int id, float x, float y) {
+        // 鼠标触摸板抬起：判定左键 / 双指右键
+        if (id == padPointer) {
+            long now = SystemClock.elapsedRealtime();
+            boolean quick = now - padDownAt < 400 && !padMoved;
+            if (quick) {
+                if (padTwoFinger) {
+                    mouseRightUntil = now + 140;   // 双指轻点 = 右键
+                } else {
+                    mouseLeftUntil = now + 140;    // 单指轻点 = 左键
+                }
+                if (prefs.haptics) performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+            }
+            padPointer = -1;
+            padFingers = Math.max(0, padFingers - 1);
+            padMoved = false;
+            padTwoFinger = false;
+            invalidate();
+            return;
+        }
+        if (rMousePad.contains(x, y) && padFingers > 0) {
+            // 双指里另一根手指抬起
+            padFingers = Math.max(0, padFingers - 1);
+            if (padFingers == 0) {
+                padMoved = false;
+                padTwoFinger = false;
+            }
+            return;
+        }
         for (Btn b : btns) {
             if (b.pointer == id) {
                 b.pointer = -1;
@@ -865,6 +988,14 @@ public final class ControlView extends View {
         throttlePointer = -1;
         brakePointer = -1;
         wheelPointer = -1;
+        padPointer = -1;
+        padFingers = 0;
+        padMoved = false;
+        padTwoFinger = false;
+        mouseAccX = 0;
+        mouseAccY = 0;
+        mouseLeftUntil = 0;
+        mouseRightUntil = 0;
         throttle = 0;
         brake = 0;
         if (prefs.autoCenter) returning = true;
@@ -923,6 +1054,7 @@ public final class ControlView extends View {
 
         drawBackground(c);
         drawWheel(c);
+        drawMousePad(c);
         drawControlColumn(c);
         drawHud(c);
         drawToast(c, now);
@@ -1202,9 +1334,19 @@ public final class ControlView extends View {
         net.throttle = Math.round(throttle * 1000f);
         net.brake = Math.round(brake * 1000f);
 
+        // 鼠标：把这一帧累积的位移发出去后清零
+        long nowMs = SystemClock.elapsedRealtime();
+        net.mouseDx = mouseAccX;
+        net.mouseDy = mouseAccY;
+        mouseAccX = 0;
+        mouseAccY = 0;
+        int mb = 0;
+        if (nowMs < mouseLeftUntil) mb |= Proto.MOUSE_LEFT;
+        if (nowMs < mouseRightUntil) mb |= Proto.MOUSE_RIGHT;
+        net.mouseButtons = mb;
+
         int b = 0;
         int k = 0;
-        long nowMs = SystemClock.elapsedRealtime();
         for (Btn bt : btns) {
             if (bt.isGear()) continue;
             if (isKeyAction(bt.action)) {
@@ -1396,6 +1538,67 @@ public final class ControlView extends View {
         c.drawRoundRect(pad, hr * 0.09f, hr * 0.09f, pFill);
     }
 
+    /** 鼠标触摸板：左侧圆角区域，带轻微网格和提示文字 */
+    private void drawMousePad(Canvas c) {
+        if (rMousePad.width() <= 1 || rMousePad.height() <= 1) return;
+
+        float radius = 16 * dp;
+        boolean active = padPointer >= 0;
+
+        // 底色
+        pFill.setAlpha(255);
+        pFill.setShader(null);
+        pFill.setColor(active ? 0xFF141C26 : 0xFF0E131B);
+        c.drawRoundRect(rMousePad, radius, radius, pFill);
+
+        // 细网格（每 26dp 一格，很淡）
+        float step = 26 * dp;
+        pStroke.setAlpha(255);
+        pStroke.setShader(null);
+        pStroke.setStyle(Paint.Style.STROKE);
+        pStroke.setStrokeWidth(1 * dp);
+        pStroke.setColor(0x14FFFFFF);
+        c.save();
+        Path clip = new Path();
+        clip.addRoundRect(rMousePad, radius, radius, Path.Direction.CW);
+        c.clipPath(clip);
+        for (float gx = rMousePad.left + step; gx < rMousePad.right; gx += step) {
+            c.drawLine(gx, rMousePad.top, gx, rMousePad.bottom, pStroke);
+        }
+        for (float gy = rMousePad.top + step; gy < rMousePad.bottom; gy += step) {
+            c.drawLine(rMousePad.left, gy, rMousePad.right, gy, pStroke);
+        }
+        c.restore();
+
+        // 边框
+        pStroke.setAlpha(255);
+        pStroke.setStyle(Paint.Style.STROKE);
+        pStroke.setStrokeWidth(1.6f * dp);
+        pStroke.setColor(active ? 0xFF4FC3F7 : 0x33FFFFFF);
+        c.drawRoundRect(rMousePad, radius, radius, pStroke);
+
+        // 手指位置的小圆点
+        if (active) {
+            pFill.setAlpha(255);
+            pFill.setShader(null);
+            pFill.setColor(0x884FC3F7);
+            c.drawCircle(padLastX, padLastY, 16 * dp, pFill);
+            pFill.setColor(0xCC4FC3F7);
+            c.drawCircle(padLastX, padLastY, 6 * dp, pFill);
+        }
+
+        // 文字提示
+        pText.setAlpha(255);
+        pText.setShader(null);
+        pText.setTextSize(11.5f * dp);
+        pText.setColor(0x99D7DEEA);
+        c.drawText("鼠标", rMousePad.centerX(), rMousePad.top + 20 * dp, pText);
+        pText.setTextSize(9.5f * dp);
+        pText.setColor(0x66D7DEEA);
+        c.drawText("滑动=移动", rMousePad.centerX(), rMousePad.centerY() - 6 * dp, pText);
+        c.drawText("轻点=左键", rMousePad.centerX(), rMousePad.centerY() + 12 * dp, pText);
+        c.drawText("双指=右键", rMousePad.centerX(), rMousePad.centerY() + 30 * dp, pText);
+    }
     private void drawControlColumn(Canvas c) {
         drawPedal(c, rThrottle, throttle, C_THROTTLE, C_THROTTLE_HI, "油门");
         drawPedal(c, rBrake, brake, C_BRAKE, C_BRAKE_HI, "刹车");

@@ -32,6 +32,8 @@ public final class Prefs {
     public boolean tiltZeroSaved = false;
     /** 自定义按钮列表：标签|动作|xFrac,yFrac，以 ; 分隔；空串 = 默认 9 个按钮 */
     public String btnList = "";
+    /** 布局版本：小于当前版本的旧自定义布局会被清空，套用新版默认布局 */
+    public int layoutVer = 0;
     public boolean leftHanded = false;
     public boolean invert = false;
     /** true = 按住踏板即 100%，false = 按位置模拟 */
@@ -61,6 +63,7 @@ public final class Prefs {
         tiltZero = sp.getFloat("tiltZero", 0f);
         tiltZeroSaved = sp.getBoolean("tiltZeroSaved", false);
         btnList = sp.getString("btnList", "");
+        layoutVer = sp.getInt("layoutVer", 0);
         leftHanded = sp.getBoolean("leftHanded", false);
         invert = sp.getBoolean("invert", false);
         pedalHold = sp.getBoolean("pedalHold", false);
@@ -97,6 +100,7 @@ public final class Prefs {
                 .putFloat("tiltZero", tiltZero)
                 .putBoolean("tiltZeroSaved", tiltZeroSaved)
                 .putString("btnList", btnList == null ? "" : btnList)
+                .putInt("layoutVer", layoutVer)
                 .putBoolean("leftHanded", leftHanded)
                 .putBoolean("invert", invert)
                 .putBoolean("pedalHold", pedalHold)
@@ -119,6 +123,7 @@ public final class Prefs {
         tiltZero = 0f;
         tiltZeroSaved = false;
         btnList = "";
+        layoutVer = 0;
         leftHanded = false;
         invert = false;
         pedalHold = false;

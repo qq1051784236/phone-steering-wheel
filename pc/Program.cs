@@ -23,6 +23,7 @@ internal sealed class BridgeApp : IDisposable
 
     private IOutput _output;
     private readonly KeyTaps _keyTaps = new KeyTaps();
+    private readonly MouseOutput _mouse = new MouseOutput();
     private Timer? _timer;
     private bool _disposed;
     private int _stopRequested;
@@ -242,6 +243,7 @@ internal sealed class BridgeApp : IDisposable
         try { _udp.Dispose(); } catch { /* 忽略 */ }
 
         try { _keyTaps.Dispose(); } catch { /* 忽略 */ }
+        try { _mouse.Dispose(); } catch { /* 忽略 */ }
 
         Ui.EndStatus();
 
@@ -277,7 +279,7 @@ internal sealed class BridgeApp : IDisposable
             {
                 _unknownPacketLogged = true;
                 Ui.Line("收到无法识别的数据包（" + buffer.Length + " 字节，来自 " + remote.Address +
-                        "），已忽略。输入包应为 22 字节（或旧版 20 字节）且以 SWI1 开头。");
+                        "），已忽略。输入包应为 28 字节（v3）且以 SWI1 开头。");
             }
             return;
         }
@@ -318,6 +320,9 @@ internal sealed class BridgeApp : IDisposable
 
         // 快捷键（ETS2 功能键）：走键盘通道，和手柄同时工作
         _keyTaps.Update(packet.Keys);
+
+        // 鼠标触摸板：相对移动 + 左右键
+        _mouse.Apply(packet.MouseDx, packet.MouseDy, packet.MouseButtons);
 
         ApplyState(state);
 
@@ -443,6 +448,7 @@ internal sealed class BridgeApp : IDisposable
         try
         {
             _keyTaps.Pump();
+            _mouse.Pump();
             CheckTimeout();
             SendFeedback();
             UpdateRate();
@@ -468,6 +474,7 @@ internal sealed class BridgeApp : IDisposable
         if (Interlocked.CompareExchange(ref _timedOut, 1, 0) != 0) return;
 
         try { _keyTaps.ReleaseAll(); } catch { /* 忽略 */ }
+        try { _mouse.ReleaseAll(); } catch { /* 忽略 */ }
 
         lock (_outputLock)
         {

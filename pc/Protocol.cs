@@ -28,8 +28,17 @@ internal readonly struct InputPacket
     /// <summary>快捷键位图（ETS2 功能键），见 Protocol.Key* 常量。</summary>
     public readonly ushort Keys;
 
+    /// <summary>鼠标相对位移（-32768..32767）。</summary>
+    public readonly short MouseDx;
+
+    /// <summary>鼠标相对位移（-32768..32767）。</summary>
+    public readonly short MouseDy;
+
+    /// <summary>鼠标按键位图：bit0 左键按下，bit1 右键按下。</summary>
+    public readonly ushort MouseButtons;
+
     public InputPacket(uint seq, short steer, ushort throttle, ushort brake, ushort buttons,
-        uint timeMs, ushort keys = 0)
+        uint timeMs, ushort keys = 0, short mouseDx = 0, short mouseDy = 0, ushort mouseButtons = 0)
     {
         Seq = seq;
         Steer = steer;
@@ -38,6 +47,9 @@ internal readonly struct InputPacket
         Buttons = buttons;
         TimeMs = timeMs;
         Keys = keys;
+        MouseDx = mouseDx;
+        MouseDy = mouseDy;
+        MouseButtons = mouseButtons;
     }
 
     public override string ToString() =>
@@ -50,8 +62,8 @@ internal static class Protocol
     /// <summary>输入包最小长度（旧版 20 字节，没有 keys 字段）。</summary>
     public const int InputSizeMin = 20;
 
-    /// <summary>输入包固定长度（新版 22 字节，末尾多 2 字节 keys 快捷键位图）。</summary>
-    public const int InputSize = 22;
+    /// <summary>输入包固定长度（v3：28 字节 = 22 字节 + 鼠标 dx/dy/按键）。</summary>
+    public const int InputSize = 28;
 
     /// <summary>反馈包固定长度。</summary>
     public const int FeedbackSize = 12;
@@ -91,6 +103,10 @@ internal static class Protocol
     public const ushort KeyGearUp = 0x0400;      // 升挡            Shift
     public const ushort KeyGearDown = 0x0800;    // 降挡            Ctrl
 
+    // 鼠标按键位
+    public const ushort MouseLeft = 0x0001;   // 左键按下
+    public const ushort MouseRight = 0x0002;  // 右键按下
+
     // Xbox 360（XInput）按键掩码
     public const ushort XiA = 0x1000;
     public const ushort XiB = 0x2000;
@@ -116,9 +132,12 @@ internal static class Protocol
     /// <summary>解析输入包。调用前先用 <see cref="IsInput"/> 判断长度。</summary>
     public static InputPacket ParseInput(ReadOnlySpan<byte> d)
     {
-        ushort keys = d.Length >= InputSize
+        ushort keys = d.Length >= 22
             ? BinaryPrimitives.ReadUInt16LittleEndian(d.Slice(20, 2))
             : (ushort)0;
+        short mx = d.Length >= InputSize ? BinaryPrimitives.ReadInt16LittleEndian(d.Slice(22, 2)) : (short)0;
+        short my = d.Length >= InputSize ? BinaryPrimitives.ReadInt16LittleEndian(d.Slice(24, 2)) : (short)0;
+        ushort mb = d.Length >= InputSize ? BinaryPrimitives.ReadUInt16LittleEndian(d.Slice(26, 2)) : (ushort)0;
 
         return new InputPacket(
             seq: BinaryPrimitives.ReadUInt32LittleEndian(d.Slice(4, 4)),
@@ -127,7 +146,10 @@ internal static class Protocol
             brake: BinaryPrimitives.ReadUInt16LittleEndian(d.Slice(12, 2)),
             buttons: BinaryPrimitives.ReadUInt16LittleEndian(d.Slice(14, 2)),
             timeMs: BinaryPrimitives.ReadUInt32LittleEndian(d.Slice(16, 4)),
-            keys: keys);
+            keys: keys,
+            mouseDx: mx,
+            mouseDy: my,
+            mouseButtons: mb);
     }
 
     /// <summary>

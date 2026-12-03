@@ -44,6 +44,11 @@ public final class NetClient {
     public volatile int buttons;
     /** 快捷键位图（对应 Proto.KEY_*） */
     public volatile int keys;
+    /** 鼠标相对位移（每帧累计，发送后清零） */
+    public volatile int mouseDx;
+    public volatile int mouseDy;
+    /** 鼠标按键位图（Proto.MOUSE_LEFT / MOUSE_RIGHT） */
+    public volatile int mouseButtons;
 
     // ---- 由网络线程写入，UI 读取 ----
     private volatile int rumbleL;
@@ -240,6 +245,9 @@ public final class NetClient {
                             Proto.clamp(brake, 0, 1000),
                             buttons,
                             keys,
+                            mouseDx,
+                            mouseDy,
+                            mouseButtons,
                             (int) SystemClock.elapsedRealtime());
                     s.send(new DatagramPacket(pkt, pkt.length, dst, sendPort));
                 }

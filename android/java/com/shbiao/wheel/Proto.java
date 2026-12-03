@@ -9,7 +9,7 @@ public final class Proto {
     /** 默认 UDP 端口 */
     public static final int DEFAULT_PORT = 27015;
 
-    public static final int PKT_IN_LEN = 22;
+    public static final int PKT_IN_LEN = 28;
     /** 旧版输入包长度（无 keys 字段），PC 端仍然兼容 */
     public static final int PKT_IN_LEN_OLD = 20;
     public static final int PKT_FB_LEN = 12;
@@ -46,6 +46,10 @@ public final class Proto {
     public static final int KEY_GEAR_UP = 1 << 10;   // 升挡         Shift
     public static final int KEY_GEAR_DOWN = 1 << 11; // 降挡         Ctrl
 
+    // ---- 鼠标按键位 ----
+    public static final int MOUSE_LEFT = 1;
+    public static final int MOUSE_RIGHT = 1 << 1;
+
     // ---- 反馈包 status 位 ----
     public static final int ST_PAD_OK = 1;
     public static final int ST_FALLBACK = 1 << 1;
@@ -54,7 +58,8 @@ public final class Proto {
     private Proto() {
     }
 
-    public static byte[] buildInput(int seq, int steer, int throttle, int brake, int buttons, int keys, int timeMs) {
+    public static byte[] buildInput(int seq, int steer, int throttle, int brake, int buttons, int keys,
+                                      int mouseDx, int mouseDy, int mouseButtons, int timeMs) {
         byte[] b = new byte[PKT_IN_LEN];
         System.arraycopy(MAGIC_IN, 0, b, 0, 4);
         putInt(b, 4, seq);
@@ -63,6 +68,9 @@ public final class Proto {
         putShort(b, 12, clamp(brake, 0, 1000));
         putShort(b, 14, buttons);
         putShort(b, 20, keys);
+        putShort(b, 22, clamp(mouseDx, -32768, 32767));
+        putShort(b, 24, clamp(mouseDy, -32768, 32767));
+        putShort(b, 26, mouseButtons & 0xFFFF);
         putInt(b, 16, timeMs);
         return b;
     }
