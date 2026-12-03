@@ -1,0 +1,14 @@
+# 构建产物（可用 build 脚本重新生成，不入库）
+dist/WheelBridge.exe
+pc/bin/
+pc/obj/
+pc/dist/
+
+# 第三方驱动安装包（体积大，请从 Nefarius 官网下载 1.22.0）
+tools/ViGEmBus_1.22.0_setup.exe
+
+# 临时文件
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
