@@ -204,8 +204,8 @@ public final class ControlView extends View {
             // 右簇（行驶控制，右手拇指）
             btns.add(new Btn("手刹", ACTION_KEY_BASE + 1));     // 空格
             btns.add(new Btn("升挡", ACTION_KEY_BASE + 10));    // Shift
+            btns.add(new Btn("发动机", ACTION_KEY_BASE + 0));   // E（与降挡对调）
             btns.add(new Btn("降挡", ACTION_KEY_BASE + 11));    // Ctrl
-            btns.add(new Btn("发动机", ACTION_KEY_BASE + 0));   // E
             // 右侧竖列（菜单/视角）
             btns.add(new Btn("交互", ACTION_KEY_BASE + 6));     // Enter
             btns.add(new Btn("挂车", ACTION_KEY_BASE + 7));     // T
