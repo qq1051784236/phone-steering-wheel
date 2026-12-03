@@ -11,17 +11,17 @@ public final class Prefs {
     public String host = "";
     public int port = Proto.DEFAULT_PORT;
     /** 单侧最大转角（度）：90 / 120 / 180 / 270 */
-    public int maxAngle = 180;
+    public int maxAngle = 270;
     /** 转向曲线指数，1.0 = 线性，越大越"肉" */
     public float sensitivity = 1.35f;
     /** 转向死区 0~0.15 */
-    public float deadzone = 0.02f;
+    public float deadzone = 0.01f;
     public boolean autoCenter = true;
     /** 自动回正强度 0.3~1.5 */
     public float centerStrength = 1.0f;
     public boolean haptics = true;
     /** 发送频率 30/45/60/90 */
-    public int sendHz = 60;
+    public int sendHz = 90;
     /** 重力感应转向：倾斜手机控制方向盘 */
     public boolean tiltEnabled = true;
     /** 重力转向灵敏度 0.10~2.00 */
@@ -39,7 +39,7 @@ public final class Prefs {
     /** true = 按住踏板即 100%，false = 按位置模拟 */
     public boolean pedalHold = false;
     public boolean showHud = true;
-    public boolean showFps = false;
+    public boolean showFps = true;
 
     private final SharedPreferences sp;
 
@@ -51,13 +51,13 @@ public final class Prefs {
     public void load() {
         host = sp.getString("host", "");
         port = sp.getInt("port", Proto.DEFAULT_PORT);
-        maxAngle = sp.getInt("maxAngle", 180);
+        maxAngle = sp.getInt("maxAngle", 270);
         sensitivity = sp.getFloat("sensitivity", 1.35f);
-        deadzone = sp.getFloat("deadzone", 0.02f);
+        deadzone = sp.getFloat("deadzone", 0.01f);
         autoCenter = sp.getBoolean("autoCenter", true);
         centerStrength = sp.getFloat("centerStrength", 1.0f);
         haptics = sp.getBoolean("haptics", true);
-        sendHz = sp.getInt("sendHz", 60);
+        sendHz = sp.getInt("sendHz", 90);
         tiltEnabled = sp.getBoolean("tiltEnabled", true);
         tiltSensitivity = sp.getFloat("tiltSensitivity", 1.0f);
         tiltZero = sp.getFloat("tiltZero", 0f);
@@ -68,10 +68,10 @@ public final class Prefs {
         invert = sp.getBoolean("invert", false);
         pedalHold = sp.getBoolean("pedalHold", false);
         showHud = sp.getBoolean("showHud", true);
-        showFps = sp.getBoolean("showFps", false);
+        showFps = sp.getBoolean("showFps", true);
         if (port < 1 || port > 65535) port = Proto.DEFAULT_PORT;
-        if (maxAngle < 30 || maxAngle > 360) maxAngle = 180;
-        if (sendHz < 10 || sendHz > 144) sendHz = 60;
+        if (maxAngle < 30 || maxAngle > 360) maxAngle = 270;
+        if (sendHz < 10 || sendHz > 144) sendHz = 90;
     }
 
     /** 保存全部设置。同步写盘：改完设置立刻退出/被杀也不会丢 */
@@ -111,13 +111,13 @@ public final class Prefs {
     public void reset() {
         host = "";
         port = Proto.DEFAULT_PORT;
-        maxAngle = 180;
+        maxAngle = 270;
         sensitivity = 1.35f;
-        deadzone = 0.02f;
+        deadzone = 0.01f;
         autoCenter = true;
         centerStrength = 1.0f;
         haptics = true;
-        sendHz = 60;
+        sendHz = 90;
         tiltEnabled = true;
         tiltSensitivity = 1.0f;
         tiltZero = 0f;
@@ -128,6 +128,6 @@ public final class Prefs {
         invert = false;
         pedalHold = false;
         showHud = true;
-        showFps = false;
+        showFps = true;
     }
 }
