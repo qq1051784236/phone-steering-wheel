@@ -24,8 +24,8 @@ public final class Prefs {
     public int sendHz = 90;
     /** 重力感应转向：倾斜手机控制方向盘 */
     public boolean tiltEnabled = true;
-    /** 重力转向灵敏度 0.10~2.00 */
-    public float tiltSensitivity = 1.0f;
+    /** 体感转向灵敏度 0.10~2.00（0.30 = 要转约 107° 才满舵） */
+    public float tiltSensitivity = 0.30f;
     /** 上次保存的重力中位（传感器原始角度，度） */
     public float tiltZero = 0f;
     /** 是否已经有保存过的中位 */
@@ -59,7 +59,7 @@ public final class Prefs {
         haptics = sp.getBoolean("haptics", true);
         sendHz = sp.getInt("sendHz", 90);
         tiltEnabled = sp.getBoolean("tiltEnabled", true);
-        tiltSensitivity = sp.getFloat("tiltSensitivity", 1.0f);
+        tiltSensitivity = sp.getFloat("tiltSensitivity", 0.30f);
         tiltZero = sp.getFloat("tiltZero", 0f);
         tiltZeroSaved = sp.getBoolean("tiltZeroSaved", false);
         btnList = sp.getString("btnList", "");
@@ -119,7 +119,7 @@ public final class Prefs {
         haptics = true;
         sendHz = 90;
         tiltEnabled = true;
-        tiltSensitivity = 1.0f;
+        tiltSensitivity = 0.30f;
         tiltZero = 0f;
         tiltZeroSaved = false;
         btnList = "";

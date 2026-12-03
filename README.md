@@ -40,7 +40,7 @@ pc/               PC 桥接源码（C# / .NET 10）
   Options.cs       Ui.cs         WheelBridge.csproj   build.ps1
 
 dist/             成品
-  手机方向盘-v3.5.apk    安卓安装包（89 KB）
+  手机方向盘-v3.6.apk    安卓安装包（89 KB）
   WheelBridge.exe        PC 桥接（70 MB，构建产物，不入库）
 
 tools/            一键启动、ETS2 参数优化、ViGEmBus 修复脚本
@@ -53,7 +53,7 @@ docs/             协议文档 + 真机截图
 
 ## 快速开始
 
-1. 手机安装 `dist/手机方向盘-v3.5.apk`
+1. 手机安装 `dist/手机方向盘-v3.6.apk`
 2. 电脑装一次 [ViGEmBus 1.22.0](https://github.com/nefarius/ViGEmBus/releases)
    （只装驱动没设备节点时，跑一次 `tools/repair-vigembus.ps1`，它内部用官方 `nefconw` 建设备）
 3. 双击 **`一键启动.bat`**：检查虚拟手柄 → 启动桥接 → 打印手机该填的 IP:27015
@@ -105,4 +105,4 @@ UDP 定长二进制，默认端口 27015：
 
 ## 版本
 
-当前 **v3.5**：鼠标触摸板（移动/左键/双指右键）+ 三分区界面重排 + 12 个 ETS2 功能键（支持长按）。
+当前 **v3.6**：鼠标触摸板（移动/左键/双指右键）+ 三分区界面重排 + 12 个 ETS2 功能键（支持长按）。
