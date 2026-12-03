@@ -493,7 +493,7 @@ public final class ControlView extends View {
 
         float padW = Math.min(148 * dp, centerW * 0.25f);   // 鼠标板缩小
         float stripW = bs + 6 * dp;
-        float wheelL = centerL + padW + 16 * dp;
+        float wheelL = centerL + padW + 34 * dp;   // 给鼠标板留出空隙
         float wheelR = centerR - stripW - 12 * dp;
         float wheelW = Math.max(100 * dp, wheelR - wheelL);
 
@@ -501,10 +501,16 @@ public final class ControlView extends View {
         cy = h * 0.52f;
         R = Math.min(wheelW * 0.5f * 0.98f, h * 0.40f);
 
-        // 鼠标触摸板：方向盘左侧
-        float padTop = Math.max(pad + 30 * dp, cy - R * 0.70f);
-        float padBottom = Math.min(pedBot - 6 * dp, cy + R * 0.70f);
-        rMousePad.set(centerL, padTop, centerL + padW, padBottom);
+        // 踏板顶部（先算出来，鼠标板要避开它，避免拇指踩踏板时误触）
+        float pedalTop = Math.max(clusterTop + 2 * bs + bgap + 10 * dp, h * 0.40f);
+        if (pedalTop > pedBot - 100 * dp) pedalTop = pedBot - 100 * dp;
+
+        // 鼠标触摸板：方向盘左侧、整体靠上，底边留在踏板上方（含 14dp 容错区）
+        float padLeft = centerL + 16 * dp;
+        float padTopY = pad + 42 * dp;
+        float padBottomY = Math.min(padTopY + 156 * dp, Math.min(cy - 8 * dp, pedalTop - 20 * dp));
+        if (padBottomY < padTopY + 92 * dp) padBottomY = padTopY + 92 * dp;
+        rMousePad.set(padLeft, padTopY, padLeft + padW, padBottomY);
 
         // 右侧功能竖列：方向盘右侧
         float stripCx = centerR - stripW / 2f;
@@ -541,8 +547,6 @@ public final class ControlView extends View {
         // ---------- 踏板：刹车最左、油门最右 ----------
         float barL = pad;
         float barR = w - pad - pedW;
-        float pedalTop = Math.max(clusterTop + 2 * bs + bgap + 10 * dp, h * 0.40f);   // 踏板加高
-        if (pedalTop > pedBot - 100 * dp) pedalTop = pedBot - 100 * dp;
         if (prefs.leftHanded) {
             rThrottle = new RectF(barL, pedalTop, barL + pedW, pedBot);
             rBrake = new RectF(barR, pedalTop, barR + pedW, pedBot);
