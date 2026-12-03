@@ -102,6 +102,7 @@ internal static class Protocol
     public const ushort KeyCamTop = 0x0200;      // 高空视角        3
     public const ushort KeyGearUp = 0x0400;      // 升挡            Shift
     public const ushort KeyGearDown = 0x0800;    // 降挡            Ctrl
+    public const ushort KeyEsc = 0x1000;         // 游戏菜单        Esc
 
     // 鼠标按键位
     public const ushort MouseLeft = 0x0001;   // 左键按下

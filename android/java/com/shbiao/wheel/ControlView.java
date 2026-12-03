@@ -59,7 +59,7 @@ public final class ControlView extends View {
     private static final int ACTION_KEY_BASE = 512;
 
     /** 快捷键种类数 */
-    private static final int KEY_COUNT = 12;
+    private static final int KEY_COUNT = 13;
 
     /** 每个快捷键的锁存截止时间（elapsedRealtime），保证快按也不丢 */
     private final long[] keyLatchUntil = new long[KEY_COUNT];
@@ -215,6 +215,8 @@ public final class ControlView extends View {
             btns.add(new Btn("车内视角", ACTION_KEY_BASE + 8)); // 1
             btns.add(new Btn("高空视角", ACTION_KEY_BASE + 9)); // 3
             btns.add(new Btn("设置", ACTION_GEAR));
+            // 右上角 ESC 菜单键
+            btns.add(new Btn("菜单", ACTION_KEY_BASE + 12));
         }
     }
 
@@ -285,6 +287,8 @@ public final class ControlView extends View {
                 return "升挡";
             case 11:
                 return "降挡";
+            case 12:
+                return "菜单";
             default:
                 break;
         }
@@ -320,6 +324,7 @@ public final class ControlView extends View {
             if (bit == 4 || bit == 5) return 0xFFFFB03A;           // 转向灯
             if (bit == 6 || bit == 7) return 0xFF58C6FF;           // 交互/挂车
             if (bit == 10 || bit == 11) return 0xFF58C6FF;         // 升/降挡
+            if (bit == 12) return 0xFFFF7A45;                     // 菜单（ESC）
             return 0xFF7C8899;
         }
         if (action == Proto.BTN_HANDBRAKE) return 0xFFFF5566;
@@ -534,6 +539,15 @@ public final class ControlView extends View {
             b.y = Math.min(pedBot - b.r - 4 * dp, stripTop + (i - 8) * stripStep);
         }
 
+        // 游戏菜单（ESC）键固定到右上角
+        for (Btn b : btns) {
+            if (b.fx >= 0f) continue;
+            if (b.action == ACTION_KEY_BASE + 12) {
+                b.x = w - pad - b.r;
+                b.y = pad + b.r + 1 * dp;
+            }
+        }
+
         // ---------- 编辑模式底部按钮 ----------
         float ebw = 108 * dp;
         float ebh = 42 * dp;
@@ -588,6 +602,7 @@ public final class ControlView extends View {
             ACTION_KEY_BASE + 0, ACTION_KEY_BASE + 1, ACTION_KEY_BASE + 2, ACTION_KEY_BASE + 3,
             ACTION_KEY_BASE + 4, ACTION_KEY_BASE + 5, ACTION_KEY_BASE + 6, ACTION_KEY_BASE + 7,
             ACTION_KEY_BASE + 8, ACTION_KEY_BASE + 9, ACTION_KEY_BASE + 10, ACTION_KEY_BASE + 11,
+            ACTION_KEY_BASE + 12,
             // 手柄位（给需要绑手柄键的游戏）
             Proto.BTN_HANDBRAKE, Proto.BTN_HORN, Proto.BTN_SHIFT_UP, Proto.BTN_SHIFT_DOWN,
             Proto.BTN_LOOK_LEFT, Proto.BTN_LOOK_RIGHT, Proto.BTN_START, Proto.BTN_BACK,

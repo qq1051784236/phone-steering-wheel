@@ -46,13 +46,14 @@ internal sealed class KeyTaps : IDisposable
         0x33, // 9 3     高空视角
         0x10, // 10 Shift 升挡
         0x11, // 11 Ctrl 降挡
+        0x1B, // 12 Esc  游戏菜单
     };
 
     /// <summary>位序号对应的中文名，用于日志。</summary>
     private static readonly string[] NameByBit =
     {
         "启动发动机", "手刹", "车灯", "雨刷", "左转向灯", "右转向灯",
-        "交互", "挂车", "车内视角", "高空视角", "升挡", "降挡",
+        "交互", "挂车", "车内视角", "高空视角", "升挡", "降挡", "菜单",
     };
 
     public static string NameOf(int bit) =>

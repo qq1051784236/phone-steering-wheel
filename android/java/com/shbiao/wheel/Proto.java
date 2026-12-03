@@ -45,6 +45,7 @@ public final class Proto {
     public static final int KEY_CAM_TOP = 1 << 9;    // 高空视角     3
     public static final int KEY_GEAR_UP = 1 << 10;   // 升挡         Shift
     public static final int KEY_GEAR_DOWN = 1 << 11; // 降挡         Ctrl
+    public static final int KEY_ESC = 1 << 12;       // 游戏菜单      Esc
 
     // ---- 鼠标按键位 ----
     public static final int MOUSE_LEFT = 1;
