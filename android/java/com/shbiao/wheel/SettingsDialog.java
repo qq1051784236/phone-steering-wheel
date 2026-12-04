@@ -239,9 +239,7 @@ public final class SettingsDialog {
                         } catch (Exception ignored) {
                         }
                         prefs.port = (pv >= 1 && pv <= 65535) ? pv : Proto.DEFAULT_PORT;
-                        if (rgProfile.getCheckedRadioButtonId() >= 0) {
-                            prefs.profile = rgProfile.getCheckedRadioButtonId();
-                        }
+                        int newProfile = rgProfile.getCheckedRadioButtonId();
                         if (rgAngle.getCheckedRadioButtonId() > 0) {
                             prefs.maxAngle = rgAngle.getCheckedRadioButtonId();
                         }
@@ -260,7 +258,12 @@ public final class SettingsDialog {
                         prefs.haptics = swHaptic.isChecked();
                         prefs.showHud = swHud.isChecked();
                         prefs.showFps = swFps.isChecked();
-                        prefs.save();
+                        // 先把手感参数存进当前档，再切到目标档（两档互不干扰）
+                        if (newProfile >= 0 && newProfile != prefs.profile) {
+                            prefs.switchProfile(newProfile);
+                        } else {
+                            prefs.save();
+                        }
                         if (onSaved != null) onSaved.run();
                     }
                 })

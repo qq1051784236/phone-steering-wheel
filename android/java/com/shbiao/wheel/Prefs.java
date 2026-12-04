@@ -8,30 +8,43 @@ public final class Prefs {
 
     private static final String FILE = "wheel_prefs";
 
+    /** 配置档 0 = 欧洲卡车模拟2，1 = 极限竞速地平线5 */
+    public static final int PROFILE_ETS2 = 0;
+    public static final int PROFILE_FH5 = 1;
+
     public String host = "";
     public int port = Proto.DEFAULT_PORT;
+
+    // ---- 手感参数（每档独立，切换配置档时自动保存/加载）----
     /** 单侧最大转角（度）：90 / 120 / 180 / 270 */
     public int maxAngle = 270;
     /** 转向曲线指数，1.0 = 线性，越大越"肉" */
     public float sensitivity = 1.35f;
     /** 转向死区 0~0.15 */
     public float deadzone = 0.01f;
+    /** 体感转向灵敏度 0.10~2.00（1.0 = 转约 32° 满舵；0.30 = 约 107° 满舵） */
+    public float tiltSensitivity = 0.30f;
+
+    // 各档独立存档
+    private int angleP0 = 270, angleP1 = 180;
+    private float sensP0 = 1.35f, sensP1 = 1.0f;
+    private float dzP0 = 0.01f, dzP1 = 0.0f;
+    private float tiltP0 = 0.30f, tiltP1 = 1.20f;
+
     public boolean autoCenter = true;
     /** 自动回正强度 0.3~1.5 */
     public float centerStrength = 1.0f;
     public boolean haptics = true;
     /** 发送频率 30/45/60/90 */
     public int sendHz = 90;
-    /** 重力感应转向：倾斜手机控制方向盘 */
+    /** 体感转向：转手机控制方向盘 */
     public boolean tiltEnabled = true;
-    /** 体感转向灵敏度 0.10~2.00（0.30 = 要转约 107° 才满舵） */
-    public float tiltSensitivity = 0.30f;
-    /** 上次保存的重力中位（传感器原始角度，度） */
+    /** 上次保存的中位（传感器原始角度，度） */
     public float tiltZero = 0f;
     /** 是否已经有保存过的中位 */
     public boolean tiltZeroSaved = false;
-    /** 当前游戏配置档：0 = 欧洲卡车模拟2，1 = 极限竞速地平线5 */
-    public int profile = 0;
+    /** 当前游戏配置档 */
+    public int profile = PROFILE_ETS2;
     /** 每个配置档各自的自定义按钮列表（空 = 用该档的默认布局） */
     public String btnList0 = "";
     public String btnList1 = "";
@@ -53,29 +66,83 @@ public final class Prefs {
 
     /** 当前配置档的自定义布局 */
     public String getBtnList() {
-        return profile == 1 ? btnList1 : btnList0;
+        return profile == PROFILE_FH5 ? btnList1 : btnList0;
     }
 
     public void setBtnList(String s) {
-        if (profile == 1) btnList1 = (s == null ? "" : s);
-        else btnList0 = (s == null ? "" : s);
+        String v = (s == null ? "" : s);
+        if (profile == PROFILE_FH5) btnList1 = v;
+        else btnList0 = v;
+    }
+
+    /**
+     * 切换配置档：先把当前档的手感参数存进它的槽位，再载入目标档的参数。
+     * 两档互不干扰。
+     */
+    public void switchProfile(int newProfile) {
+        if (newProfile != PROFILE_ETS2 && newProfile != PROFILE_FH5) return;
+        if (newProfile == profile) return;
+        saveProfileValues();
+        profile = newProfile;
+        loadProfileValues();
+        // 中位是按姿势取的，换档后重新按当前姿势定
+        tiltZeroSaved = false;
+        save();
+    }
+
+    private void saveProfileValues() {
+        if (profile == PROFILE_ETS2) {
+            angleP0 = maxAngle;
+            sensP0 = sensitivity;
+            dzP0 = deadzone;
+            tiltP0 = tiltSensitivity;
+        } else {
+            angleP1 = maxAngle;
+            sensP1 = sensitivity;
+            dzP1 = deadzone;
+            tiltP1 = tiltSensitivity;
+        }
+    }
+
+    private void loadProfileValues() {
+        if (profile == PROFILE_ETS2) {
+            maxAngle = angleP0;
+            sensitivity = sensP0;
+            deadzone = dzP0;
+            tiltSensitivity = tiltP0;
+        } else {
+            maxAngle = angleP1;
+            sensitivity = sensP1;
+            deadzone = dzP1;
+            tiltSensitivity = tiltP1;
+        }
+        if (maxAngle < 30 || maxAngle > 360) maxAngle = 180;
     }
 
     public void load() {
         host = sp.getString("host", "");
         port = sp.getInt("port", Proto.DEFAULT_PORT);
-        maxAngle = sp.getInt("maxAngle", 270);
-        sensitivity = sp.getFloat("sensitivity", 1.35f);
-        deadzone = sp.getFloat("deadzone", 0.01f);
+
+        profile = sp.getInt("profile", PROFILE_ETS2);
+
+        // 各档独立存档（首次运行从旧的全局值迁移）
+        angleP0 = sp.getInt("angleP0", sp.getInt("maxAngle", 270));
+        angleP1 = sp.getInt("angleP1", 180);
+        sensP0 = sp.getFloat("sensP0", sp.getFloat("sensitivity", 1.35f));
+        sensP1 = sp.getFloat("sensP1", 1.0f);
+        dzP0 = sp.getFloat("dzP0", sp.getFloat("deadzone", 0.01f));
+        dzP1 = sp.getFloat("dzP1", 0.0f);
+        tiltP0 = sp.getFloat("tiltP0", sp.getFloat("tiltSensitivity", 0.30f));
+        tiltP1 = sp.getFloat("tiltP1", 1.20f);
+        loadProfileValues();
+
         autoCenter = sp.getBoolean("autoCenter", true);
         centerStrength = sp.getFloat("centerStrength", 1.0f);
         haptics = sp.getBoolean("haptics", true);
         sendHz = sp.getInt("sendHz", 90);
         tiltEnabled = sp.getBoolean("tiltEnabled", true);
-        tiltSensitivity = sp.getFloat("tiltSensitivity", 0.30f);
         tiltZero = sp.getFloat("tiltZero", 0f);
         tiltZeroSaved = sp.getBoolean("tiltZeroSaved", false);
-        profile = sp.getInt("profile", 0);
         btnList0 = sp.getString("btnList0", sp.getString("btnList", ""));
         btnList1 = sp.getString("btnList1", "");
         layoutVer = sp.getInt("layoutVer", 0);
@@ -84,8 +151,8 @@ public final class Prefs {
         pedalHold = sp.getBoolean("pedalHold", false);
         showHud = sp.getBoolean("showHud", true);
         showFps = sp.getBoolean("showFps", true);
+
         if (port < 1 || port > 65535) port = Proto.DEFAULT_PORT;
-        if (maxAngle < 30 || maxAngle > 360) maxAngle = 270;
         if (sendHz < 10 || sendHz > 144) sendHz = 90;
     }
 
@@ -103,18 +170,22 @@ public final class Prefs {
         return e
                 .putString("host", host == null ? "" : host.trim())
                 .putInt("port", port)
-                .putInt("maxAngle", maxAngle)
-                .putFloat("sensitivity", sensitivity)
-                .putFloat("deadzone", deadzone)
+                .putInt("profile", profile)
+                .putInt("angleP0", angleP0)
+                .putInt("angleP1", angleP1)
+                .putFloat("sensP0", sensP0)
+                .putFloat("sensP1", sensP1)
+                .putFloat("dzP0", dzP0)
+                .putFloat("dzP1", dzP1)
+                .putFloat("tiltP0", tiltP0)
+                .putFloat("tiltP1", tiltP1)
                 .putBoolean("autoCenter", autoCenter)
                 .putFloat("centerStrength", centerStrength)
                 .putBoolean("haptics", haptics)
                 .putInt("sendHz", sendHz)
                 .putBoolean("tiltEnabled", tiltEnabled)
-                .putFloat("tiltSensitivity", tiltSensitivity)
                 .putFloat("tiltZero", tiltZero)
                 .putBoolean("tiltZeroSaved", tiltZeroSaved)
-                .putInt("profile", profile)
                 .putString("btnList0", btnList0 == null ? "" : btnList0)
                 .putString("btnList1", btnList1 == null ? "" : btnList1)
                 .putInt("layoutVer", layoutVer)
@@ -128,18 +199,23 @@ public final class Prefs {
     public void reset() {
         host = "";
         port = Proto.DEFAULT_PORT;
-        maxAngle = 270;
-        sensitivity = 1.35f;
-        deadzone = 0.01f;
+        profile = PROFILE_ETS2;
+        angleP0 = 270;
+        sensP0 = 1.35f;
+        dzP0 = 0.01f;
+        tiltP0 = 0.30f;
+        angleP1 = 180;
+        sensP1 = 1.0f;
+        dzP1 = 0.0f;
+        tiltP1 = 1.20f;
+        loadProfileValues();
         autoCenter = true;
         centerStrength = 1.0f;
         haptics = true;
         sendHz = 90;
         tiltEnabled = true;
-        tiltSensitivity = 0.30f;
         tiltZero = 0f;
         tiltZeroSaved = false;
-        profile = 0;
         btnList0 = "";
         btnList1 = "";
         layoutVer = 0;
