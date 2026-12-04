@@ -445,7 +445,7 @@ public final class ControlView extends View {
         if (w <= 0 || h <= 0) return;
 
         float pad = 10 * dp;
-        float pedW = Math.min(130 * dp, w * 0.145f);   // 踏板加宽
+        float pedW = Math.min(160 * dp, w * 0.185f);   // 踏板加宽（v3.7 再宽一档）
         float pedBot = h - pad;
 
         // ---------- 按键直径自适应 ----------
@@ -496,9 +496,9 @@ public final class ControlView extends View {
         float centerR = w - pad - pedW - 12 * dp;
         float centerW = Math.max(120 * dp, centerR - centerL);
 
-        float padW = Math.min(148 * dp, centerW * 0.25f);   // 鼠标板缩小
+        float padW = Math.min(132 * dp, centerW * 0.22f);   // 鼠标板（给方向盘让位）
         float stripW = bs + 6 * dp;
-        float wheelL = centerL + padW + 34 * dp;   // 给鼠标板留出空隙
+        float wheelL = centerL + padW + 24 * dp;
         float wheelR = centerR - stripW - 12 * dp;
         float wheelW = Math.max(100 * dp, wheelR - wheelL);
 
@@ -570,7 +570,7 @@ public final class ControlView extends View {
         }
 
         // 命中区外扩 14dp：踩偏一点也能踩到
-        float hitPad = 14 * dp;
+        float hitPad = 16 * dp;
         rBrakeHit.set(rBrake);
         rBrakeHit.inset(-hitPad, -hitPad);
         rThrottleHit.set(rThrottle);
