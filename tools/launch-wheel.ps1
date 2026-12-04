@@ -120,6 +120,30 @@ if ($LaunchGame) {
     Write-Host ''
 }
 
+# ---------- 可选：用 adb 准备手机（USB 调试连着的话）----------
+$adbCmd = Get-Command adb.exe -ErrorAction SilentlyContinue
+if ($null -eq $adbCmd) {
+    $adbCmd = Get-Command adb -ErrorAction SilentlyContinue
+}
+if ($adbCmd) {
+    $devLines = @(& adb devices 2>$null | Select-String -Pattern '^\S+\s+device$' |
+        ForEach-Object { ($_.Line -split '\s+')[0] })
+    if ($devLines.Count -gt 0) {
+        # 优先用 USB 口（不带冒号的就是 USB 序列号）
+        $usbDev = $devLines | Where-Object { $_ -notmatch ':' } | Select-Object -First 1
+        $dev = if ($usbDev) { $usbDev } else { $devLines[0] }
+        $apk = Get-ChildItem (Join-Path $root 'dist\*.apk') -ErrorAction SilentlyContinue |
+            Sort-Object LastWriteTime -Descending | Select-Object -First 1
+        $installed = @(& adb -s $dev shell pm list packages 2>$null | Select-String 'com\.shbiao\.wheel')
+        if ($installed.Count -eq 0 -and $apk) {
+            Write-Host "  检测到手机 $dev，正在安装 $($apk.Name) ..." -ForegroundColor Cyan
+            & adb -s $dev install -r $apk.FullName 2>&1 | Out-Null
+        }
+        & adb -s $dev shell am start -n com.shbiao.wheel/.MainActivity 2>&1 | Out-Null
+        Write-Host "  已在手机上启动 App（$dev）" -ForegroundColor Green
+    }
+}
+Write-Host ''
 Write-Host '  桥接程序在另一个窗口里运行，关闭那个窗口即停止。' -ForegroundColor DarkGray
 Write-Host ''
 Start-Sleep -Seconds 5
