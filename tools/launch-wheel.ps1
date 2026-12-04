@@ -121,24 +121,58 @@ if ($LaunchGame) {
 }
 
 # ---------- 可选：用 adb 准备手机（USB 调试连着的话）----------
+# ---------- 手机端：检查版本并在需要时安装最新 APK ----------
 $adbCmd = Get-Command adb.exe -ErrorAction SilentlyContinue
-if ($null -eq $adbCmd) {
-    $adbCmd = Get-Command adb -ErrorAction SilentlyContinue
-}
-if ($adbCmd) {
+if ($null -eq $adbCmd) { $adbCmd = Get-Command adb -ErrorAction SilentlyContinue }
+
+if (-not $adbCmd) {
+    Write-Host '  未找到 adb，跳过手机端检查' -ForegroundColor DarkGray
+} else {
     $devLines = @(& adb devices 2>$null | Select-String -Pattern '^\S+\s+device$' |
         ForEach-Object { ($_.Line -split '\s+')[0] })
-    if ($devLines.Count -gt 0) {
-        # 优先用 USB 口（不带冒号的就是 USB 序列号）
+    if ($devLines.Count -eq 0) {
+        Write-Host '  没有通过 adb 连接的手机，跳过手机端检查' -ForegroundColor DarkGray
+    } else {
+        # 优先 USB（不带冒号的是 USB 序列号）
         $usbDev = $devLines | Where-Object { $_ -notmatch ':' } | Select-Object -First 1
         $dev = if ($usbDev) { $usbDev } else { $devLines[0] }
+
         $apk = Get-ChildItem (Join-Path $root 'dist\*.apk') -ErrorAction SilentlyContinue |
             Sort-Object LastWriteTime -Descending | Select-Object -First 1
-        $installed = @(& adb -s $dev shell pm list packages 2>$null | Select-String 'com\.shbiao\.wheel')
-        if ($installed.Count -eq 0 -and $apk) {
-            Write-Host "  检测到手机 $dev，正在安装 $($apk.Name) ..." -ForegroundColor Cyan
-            & adb -s $dev install -r $apk.FullName 2>&1 | Out-Null
+        $apkVer = ''
+        if ($apk -and $apk.Name -match 'v([0-9][0-9.]*)\.apk$') { $apkVer = $matches[1] }
+
+        # 手机上已安装的版本
+        $installedVer = ''
+        $verLine = @(& adb -s $dev shell dumpsys package com.shbiao.wheel 2>$null |
+            Select-String -Pattern 'versionName=')
+        if ($verLine.Count -gt 0) {
+            $installedVer = (($verLine[0].Line -split 'versionName=')[1]).Trim()
         }
+
+        $needInstall = $false
+        $reason = ''
+        if ($apk -and $installedVer -eq '') {
+            $needInstall = $true
+            $reason = "手机没装 App"
+        } elseif ($apk -and $apkVer -and $installedVer -ne $apkVer) {
+            $needInstall = $true
+            $reason = "手机上是 v$installedVer，最新是 v$apkVer"
+        }
+
+        if ($needInstall) {
+            Write-Host ("  手机 {0}：{1}" -f $dev, $reason) -ForegroundColor Yellow
+            Write-Host ("  正在安装 {0} ...（手机弹出安装界面时请点「安装/完成」）" -f $apk.Name) -ForegroundColor Cyan
+            $out = & adb -s $dev install -r $apk.FullName 2>&1
+            if ($out -match 'Success') {
+                Write-Host "  安装完成 v$apkVer" -ForegroundColor Green
+            } else {
+                Write-Host ("  安装可能失败：{0}" -f (($out | Select-Object -Last 1) -replace '\s+$','')) -ForegroundColor Red
+            }
+        } elseif ($apk) {
+            Write-Host ("  手机 App 已是最新（v$installedVer）") -ForegroundColor Green
+        }
+
         & adb -s $dev shell am start -n com.shbiao.wheel/.MainActivity 2>&1 | Out-Null
         Write-Host "  已在手机上启动 App（$dev）" -ForegroundColor Green
     }
@@ -146,5 +180,5 @@ if ($adbCmd) {
 Write-Host ''
 Write-Host '  桥接程序在另一个窗口里运行，关闭那个窗口即停止。' -ForegroundColor DarkGray
 Write-Host ''
-Start-Sleep -Seconds 5
+Start-Sleep -Seconds 6
 exit 0
