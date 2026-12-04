@@ -198,8 +198,7 @@ public final class ControlView extends View {
     private void buildButtons() {
         btns.clear();
         if (!parseBtnList(prefs.getBtnList())) {
-            if (prefs.profile == 1) addButtonsFh5();
-            else addButtonsEts2();
+            addButtonsEts2();
         }
     }
 
@@ -221,24 +220,6 @@ public final class ControlView extends View {
         btns.add(new Btn("菜单", ACTION_KEY_BASE + 12));    // Esc
     }
 
-    /**
-     * 极限竞速地平线5：原生支持 Xbox 手柄，所以直接用手柄键位。
-     * FH5 默认手柄布局：A=手刹 B=升挡 X=激活 Y=倒转 LB=离合 RB=切换视角 View=地图 Start=暂停；
-     * 另外补两个键盘键：喇叭 H、菜单 Esc。
-     */
-    private void addButtonsFh5() {
-        btns.add(new Btn("手刹", Proto.BTN_HANDBRAKE));   // A
-        btns.add(new Btn("升挡", Proto.BTN_HORN));        // B
-        btns.add(new Btn("交互", Proto.BTN_SHIFT_UP));    // X
-        btns.add(new Btn("倒转", Proto.BTN_SHIFT_DOWN));  // Y
-        btns.add(new Btn("离合", Proto.BTN_LOOK_LEFT));   // LB
-        btns.add(new Btn("视角", Proto.BTN_LOOK_RIGHT));  // RB
-        btns.add(new Btn("喇叭", ACTION_KEY_BASE + 13));  // H
-        btns.add(new Btn("地图", Proto.BTN_BACK));        // View
-        btns.add(new Btn("暂停", Proto.BTN_START));       // Start
-        btns.add(new Btn("设置", ACTION_GEAR));
-        btns.add(new Btn("菜单", ACTION_KEY_BASE + 12));  // Esc
-    }
 
     /** 解析 "标签|动作|xFrac,yFrac;..."，成功返回 true */
     private boolean parseBtnList(String s) {

@@ -130,7 +130,8 @@ public final class Prefs {
         host = sp.getString("host", "");
         port = sp.getInt("port", Proto.DEFAULT_PORT);
 
-        profile = sp.getInt("profile", PROFILE_ETS2);
+        // 地平线5 配置档已取消，固定使用欧卡2 那一套
+        profile = PROFILE_ETS2;
 
         // 各档独立存档（首次运行从旧的全局值迁移）
         angleP0 = sp.getInt("angleP0", sp.getInt("maxAngle", 270));
