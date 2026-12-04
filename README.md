@@ -56,7 +56,7 @@ docs/             协议文档 + 真机截图
 1. 手机安装 `dist/手机方向盘-v3.7.apk`
 2. 电脑装一次 [ViGEmBus 1.22.0](https://github.com/nefarius/ViGEmBus/releases)
    （只装驱动没设备节点时，跑一次 `tools/repair-vigembus.ps1`，它内部用官方 `nefconw` 建设备）
-3. 双击 **`一键启动.bat`**：检查虚拟手柄 → 启动桥接 → 打印手机该填的 IP:27015
+3. 双击桌面 **「手机方向盘」**（即 `一键启动.bat`）：检查虚拟手柄 → 启动桥接 → 打印手机该填的 IP:27015
 4. 手机打开 App（同一 Wi-Fi 自动发现），游戏里选 `Xbox 360 Controller`
 
 > 想连游戏一起开：`一键启动并开游戏.bat`（同时会把 ETS2 的转向参数调成 1:1 跟手）

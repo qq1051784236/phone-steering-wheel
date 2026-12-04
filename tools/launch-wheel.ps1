@@ -93,29 +93,27 @@ if ($ips.Count -gt 0) {
 }
 Write-Host ''
 
-# ---------- 可选：优化 ETS2 + 启动游戏 ----------
-if ($LaunchGame) {
-    $ets2Proc = @(Get-Process -Name eurotrucks2 -ErrorAction SilentlyContinue)
-    if ($ets2Proc.Count -eq 0) {
+# ---------- 优化 ETS2 参数（每次启动都做，幂等；游戏在跑就跳过）----------
+$ets2Proc = @(Get-Process -Name eurotrucks2 -ErrorAction SilentlyContinue)
+if ($ets2Proc.Count -eq 0) {
+    $tuner = Join-Path $root 'tools\tune-ets2.ps1'
+    if (Test-Path $tuner) {
         Write-Host '  优化 ETS2 转向参数 ...' -NoNewline
-        $tuner = Join-Path $root 'tools\tune-ets2.ps1'
-        if (Test-Path $tuner) {
-            try {
-                Start-Process powershell.exe -WindowStyle Hidden -Wait -ArgumentList @(
-                    '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$tuner`"", '-Quiet'
-                )
-                Write-Host ' 完成（相对转向=关 / 灵敏度=1.0 / 死区=0.02）' -ForegroundColor Green
-            } catch {
-                Write-Host ' 跳过（脚本出错）' -ForegroundColor Yellow
-            }
-        } else {
-            Write-Host ' 跳过（缺少 tune-ets2.ps1）' -ForegroundColor Yellow
+        try {
+            Start-Process powershell.exe -WindowStyle Hidden -Wait -ArgumentList @(
+                '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$tuner`"", '-Quiet'
+            )
+            Write-Host ' 完成' -ForegroundColor Green
+        } catch {
+            Write-Host ' 跳过（脚本出错）' -ForegroundColor Yellow
         }
-    } else {
-        Write-Host '  ETS2 正在运行，跳过参数优化' -ForegroundColor Yellow
-        Write-Host '  注意：游戏只在启动时读取这些参数，改完必须完全退出游戏再开才生效' -ForegroundColor Yellow
     }
+} else {
+    Write-Host '  ETS2 正在运行，跳过参数优化' -ForegroundColor Yellow
+}
 
+# ---------- 可选：启动游戏 ----------
+if ($LaunchGame) {
     Write-Host '  正在启动 Euro Truck Simulator 2 ...' -ForegroundColor Cyan
     Start-Process 'steam://rungameid/227300'
     Write-Host '  进入游戏后：选项 → 控制器 → 选 Xbox 360 Controller' -ForegroundColor DarkGray
