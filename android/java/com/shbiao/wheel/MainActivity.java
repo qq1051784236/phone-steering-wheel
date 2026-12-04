@@ -89,7 +89,7 @@ public final class MainActivity extends Activity implements ControlView.Host, Ne
                 if (prefs.tiltEnabled && !view.isTiltAvailable()) {
                     view.showToast("这台手机没有陀螺仪/重力传感器，体感转向不可用");
                 }
-                view.refreshLayout();
+                view.reloadProfile();
                 view.centerWheel();
                 net.stop();
                 net.start(prefs, MainActivity.this);

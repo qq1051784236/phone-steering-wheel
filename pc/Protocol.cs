@@ -103,6 +103,7 @@ internal static class Protocol
     public const ushort KeyGearUp = 0x0400;      // 升挡            Shift
     public const ushort KeyGearDown = 0x0800;    // 降挡            Ctrl
     public const ushort KeyEsc = 0x1000;         // 游戏菜单        Esc
+    public const ushort KeyHornKey = 0x2000;      // 喇叭（键盘）    H
 
     // 鼠标按键位
     public const ushort MouseLeft = 0x0001;   // 左键按下

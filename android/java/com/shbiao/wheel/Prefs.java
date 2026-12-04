@@ -30,8 +30,11 @@ public final class Prefs {
     public float tiltZero = 0f;
     /** 是否已经有保存过的中位 */
     public boolean tiltZeroSaved = false;
-    /** 自定义按钮列表：标签|动作|xFrac,yFrac，以 ; 分隔；空串 = 默认 9 个按钮 */
-    public String btnList = "";
+    /** 当前游戏配置档：0 = 欧洲卡车模拟2，1 = 极限竞速地平线5 */
+    public int profile = 0;
+    /** 每个配置档各自的自定义按钮列表（空 = 用该档的默认布局） */
+    public String btnList0 = "";
+    public String btnList1 = "";
     /** 布局版本：小于当前版本的旧自定义布局会被清空，套用新版默认布局 */
     public int layoutVer = 0;
     public boolean leftHanded = false;
@@ -48,6 +51,16 @@ public final class Prefs {
         load();
     }
 
+    /** 当前配置档的自定义布局 */
+    public String getBtnList() {
+        return profile == 1 ? btnList1 : btnList0;
+    }
+
+    public void setBtnList(String s) {
+        if (profile == 1) btnList1 = (s == null ? "" : s);
+        else btnList0 = (s == null ? "" : s);
+    }
+
     public void load() {
         host = sp.getString("host", "");
         port = sp.getInt("port", Proto.DEFAULT_PORT);
@@ -62,7 +75,9 @@ public final class Prefs {
         tiltSensitivity = sp.getFloat("tiltSensitivity", 0.30f);
         tiltZero = sp.getFloat("tiltZero", 0f);
         tiltZeroSaved = sp.getBoolean("tiltZeroSaved", false);
-        btnList = sp.getString("btnList", "");
+        profile = sp.getInt("profile", 0);
+        btnList0 = sp.getString("btnList0", sp.getString("btnList", ""));
+        btnList1 = sp.getString("btnList1", "");
         layoutVer = sp.getInt("layoutVer", 0);
         leftHanded = sp.getBoolean("leftHanded", false);
         invert = sp.getBoolean("invert", false);
@@ -99,7 +114,9 @@ public final class Prefs {
                 .putFloat("tiltSensitivity", tiltSensitivity)
                 .putFloat("tiltZero", tiltZero)
                 .putBoolean("tiltZeroSaved", tiltZeroSaved)
-                .putString("btnList", btnList == null ? "" : btnList)
+                .putInt("profile", profile)
+                .putString("btnList0", btnList0 == null ? "" : btnList0)
+                .putString("btnList1", btnList1 == null ? "" : btnList1)
                 .putInt("layoutVer", layoutVer)
                 .putBoolean("leftHanded", leftHanded)
                 .putBoolean("invert", invert)
@@ -122,7 +139,9 @@ public final class Prefs {
         tiltSensitivity = 0.30f;
         tiltZero = 0f;
         tiltZeroSaved = false;
-        btnList = "";
+        profile = 0;
+        btnList0 = "";
+        btnList1 = "";
         layoutVer = 0;
         leftHanded = false;
         invert = false;

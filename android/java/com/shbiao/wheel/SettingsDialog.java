@@ -146,6 +146,21 @@ public final class SettingsDialog {
         int p = dp(ctx, 18);
         box.setPadding(p, dp(ctx, 4), p, dp(ctx, 4));
 
+        // ---- 游戏配置档 ----
+        box.addView(header(ctx, "游戏配置（功能键按游戏切换，可各自单独自定义）"));
+        final RadioGroup rgProfile = new RadioGroup(ctx);
+        rgProfile.setOrientation(RadioGroup.HORIZONTAL);
+        String[] profileNames = {"欧卡2", "地平线5"};
+        for (int i = 0; i < profileNames.length; i++) {
+            RadioButton rb = new RadioButton(ctx);
+            rb.setId(i);
+            rb.setText(profileNames[i]);
+            rb.setTextSize(13f);
+            rb.setChecked(prefs.profile == i);
+            rgProfile.addView(rb);
+        }
+        box.addView(rgProfile);
+
         // ---- 连接 ----
         box.addView(header(ctx, "连接  留空地址 = 自动搜索同一 Wi-Fi 下的电脑"));
         final EditText host = edit(ctx, prefs.host, "电脑 IP，例如 192.168.31.189",
@@ -224,6 +239,9 @@ public final class SettingsDialog {
                         } catch (Exception ignored) {
                         }
                         prefs.port = (pv >= 1 && pv <= 65535) ? pv : Proto.DEFAULT_PORT;
+                        if (rgProfile.getCheckedRadioButtonId() >= 0) {
+                            prefs.profile = rgProfile.getCheckedRadioButtonId();
+                        }
                         if (rgAngle.getCheckedRadioButtonId() > 0) {
                             prefs.maxAngle = rgAngle.getCheckedRadioButtonId();
                         }

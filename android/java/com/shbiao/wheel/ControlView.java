@@ -59,7 +59,7 @@ public final class ControlView extends View {
     private static final int ACTION_KEY_BASE = 512;
 
     /** 快捷键种类数 */
-    private static final int KEY_COUNT = 13;
+    private static final int KEY_COUNT = 14;
 
     /** 每个快捷键的锁存截止时间（elapsedRealtime），保证快按也不丢 */
     private final long[] keyLatchUntil = new long[KEY_COUNT];
@@ -197,27 +197,47 @@ public final class ControlView extends View {
 
     private void buildButtons() {
         btns.clear();
-        if (!parseBtnList(prefs.btnList)) {
-            // 顺序 = 默认布局：左簇 4、右簇 4、右侧竖列 5
-            // 左簇（转向灯/灯光，左手拇指）
-            btns.add(new Btn("左转灯", ACTION_KEY_BASE + 4));   // [
-            btns.add(new Btn("右转灯", ACTION_KEY_BASE + 5));   // ]
-            btns.add(new Btn("车灯", ACTION_KEY_BASE + 2));     // L
-            btns.add(new Btn("雨刷", ACTION_KEY_BASE + 3));     // P
-            // 右簇（行驶控制，右手拇指）
-            btns.add(new Btn("手刹", ACTION_KEY_BASE + 1));     // 空格
-            btns.add(new Btn("升挡", ACTION_KEY_BASE + 10));    // Shift
-            btns.add(new Btn("发动机", ACTION_KEY_BASE + 0));   // E（与降挡对调）
-            btns.add(new Btn("降挡", ACTION_KEY_BASE + 11));    // Ctrl
-            // 右侧竖列（菜单/视角）
-            btns.add(new Btn("交互", ACTION_KEY_BASE + 6));     // Enter
-            btns.add(new Btn("挂车", ACTION_KEY_BASE + 7));     // T
-            btns.add(new Btn("车内视角", ACTION_KEY_BASE + 8)); // 1
-            btns.add(new Btn("高空视角", ACTION_KEY_BASE + 9)); // 3
-            btns.add(new Btn("设置", ACTION_GEAR));
-            // 右上角 ESC 菜单键
-            btns.add(new Btn("菜单", ACTION_KEY_BASE + 12));
+        if (!parseBtnList(prefs.getBtnList())) {
+            if (prefs.profile == 1) addButtonsFh5();
+            else addButtonsEts2();
         }
+    }
+
+    /** 欧洲卡车模拟2：功能键走键盘（ETS2 默认键位） */
+    private void addButtonsEts2() {
+        btns.add(new Btn("左转灯", ACTION_KEY_BASE + 4));   // [
+        btns.add(new Btn("右转灯", ACTION_KEY_BASE + 5));   // ]
+        btns.add(new Btn("车灯", ACTION_KEY_BASE + 2));     // L
+        btns.add(new Btn("雨刷", ACTION_KEY_BASE + 3));     // P
+        btns.add(new Btn("手刹", ACTION_KEY_BASE + 1));     // 空格
+        btns.add(new Btn("升挡", ACTION_KEY_BASE + 10));    // Shift
+        btns.add(new Btn("发动机", ACTION_KEY_BASE + 0));   // E
+        btns.add(new Btn("降挡", ACTION_KEY_BASE + 11));    // Ctrl
+        btns.add(new Btn("交互", ACTION_KEY_BASE + 6));     // Enter
+        btns.add(new Btn("挂车", ACTION_KEY_BASE + 7));     // T
+        btns.add(new Btn("车内视角", ACTION_KEY_BASE + 8)); // 1
+        btns.add(new Btn("高空视角", ACTION_KEY_BASE + 9)); // 3
+        btns.add(new Btn("设置", ACTION_GEAR));
+        btns.add(new Btn("菜单", ACTION_KEY_BASE + 12));    // Esc
+    }
+
+    /**
+     * 极限竞速地平线5：原生支持 Xbox 手柄，所以直接用手柄键位。
+     * FH5 默认手柄布局：A=手刹 B=升挡 X=激活 Y=倒转 LB=离合 RB=切换视角 View=地图 Start=暂停；
+     * 另外补两个键盘键：喇叭 H、菜单 Esc。
+     */
+    private void addButtonsFh5() {
+        btns.add(new Btn("手刹", Proto.BTN_HANDBRAKE));   // A
+        btns.add(new Btn("升挡", Proto.BTN_HORN));        // B
+        btns.add(new Btn("交互", Proto.BTN_SHIFT_UP));    // X
+        btns.add(new Btn("倒转", Proto.BTN_SHIFT_DOWN));  // Y
+        btns.add(new Btn("离合", Proto.BTN_LOOK_LEFT));   // LB
+        btns.add(new Btn("视角", Proto.BTN_LOOK_RIGHT));  // RB
+        btns.add(new Btn("喇叭", ACTION_KEY_BASE + 13));  // H
+        btns.add(new Btn("地图", Proto.BTN_BACK));        // View
+        btns.add(new Btn("暂停", Proto.BTN_START));       // Start
+        btns.add(new Btn("设置", ACTION_GEAR));
+        btns.add(new Btn("菜单", ACTION_KEY_BASE + 12));  // Esc
     }
 
     /** 解析 "标签|动作|xFrac,yFrac;..."，成功返回 true */
@@ -289,6 +309,8 @@ public final class ControlView extends View {
                 return "降挡";
             case 12:
                 return "菜单";
+            case 13:
+                return "喇叭";
             default:
                 break;
         }
@@ -325,6 +347,7 @@ public final class ControlView extends View {
             if (bit == 6 || bit == 7) return 0xFF58C6FF;           // 交互/挂车
             if (bit == 10 || bit == 11) return 0xFF58C6FF;         // 升/降挡
             if (bit == 12) return 0xFFFF7A45;                     // 菜单（ESC）
+            if (bit == 13) return 0xFFFFC048;                     // 喇叭（H）
             return 0xFF7C8899;
         }
         if (action == Proto.BTN_HANDBRAKE) return 0xFFFF5566;
@@ -341,6 +364,13 @@ public final class ControlView extends View {
 
     public void setHost(Host h) {
         this.host = h;
+    }
+
+    /** 切换游戏配置档后调用：重建按钮 + 重排布局 */
+    public void reloadProfile() {
+        buildButtons();
+        computeLayout();
+        invalidate();
     }
 
     public void setActive(boolean a) {
@@ -429,9 +459,6 @@ public final class ControlView extends View {
     }
 
     /** 默认布局的按钮顺序：左簇 4 个、右簇 4 个、右侧竖列 5 个 */
-    private static final int[] LAYOUT_LEFT = {0, 1, 2, 3};
-    private static final int[] LAYOUT_RIGHT = {4, 5, 6, 7};
-    private static final int[] LAYOUT_STRIP = {8, 9, 10, 11, 12};
 
     /**
      * 布局：
@@ -474,16 +501,16 @@ public final class ControlView extends View {
         float rightCx1 = w - pad - pedW * 0.72f;
         float rightCx2 = w - pad - pedW * 0.28f;
 
-        for (int k = 0; k < LAYOUT_LEFT.length; k++) {
-            int idx = LAYOUT_LEFT[k];
+        for (int k = 0; k < 4 && k < btns.size(); k++) {
+            int idx = k;
             if (idx >= btns.size()) break;
             Btn b = btns.get(idx);
             if (b.fx >= 0f) continue;
             b.x = (k % 2 == 0) ? leftCx1 : leftCx2;
             b.y = (k / 2 == 0) ? clusterTop : rowY2;
         }
-        for (int k = 0; k < LAYOUT_RIGHT.length; k++) {
-            int idx = LAYOUT_RIGHT[k];
+        for (int k = 0; k < 4 && 4 + k < btns.size(); k++) {
+            int idx = 4 + k;
             if (idx >= btns.size()) break;
             Btn b = btns.get(idx);
             if (b.fx >= 0f) continue;
@@ -523,8 +550,8 @@ public final class ControlView extends View {
         float availH = (pedBot - 6 * dp) - stripTop;
         float stripStep = bs;
         if (availH < bs * 5) stripStep = Math.max(bs * 0.8f, availH / 5f);
-        for (int k = 0; k < LAYOUT_STRIP.length; k++) {
-            int idx = LAYOUT_STRIP[k];
+        for (int k = 0; 8 + k < btns.size(); k++) {
+            int idx = 8 + k;
             if (idx >= btns.size()) break;
             Btn b = btns.get(idx);
             if (b.fx >= 0f) continue;
@@ -593,7 +620,7 @@ public final class ControlView extends View {
     }
 
     private void saveButtonsToPrefs() {
-        prefs.btnList = serializeButtons();
+        prefs.setBtnList(serializeButtons());
         prefs.save();
     }
 
@@ -602,7 +629,7 @@ public final class ControlView extends View {
             ACTION_KEY_BASE + 0, ACTION_KEY_BASE + 1, ACTION_KEY_BASE + 2, ACTION_KEY_BASE + 3,
             ACTION_KEY_BASE + 4, ACTION_KEY_BASE + 5, ACTION_KEY_BASE + 6, ACTION_KEY_BASE + 7,
             ACTION_KEY_BASE + 8, ACTION_KEY_BASE + 9, ACTION_KEY_BASE + 10, ACTION_KEY_BASE + 11,
-            ACTION_KEY_BASE + 12,
+            ACTION_KEY_BASE + 12, ACTION_KEY_BASE + 13,
             // 手柄位（给需要绑手柄键的游戏）
             Proto.BTN_HANDBRAKE, Proto.BTN_HORN, Proto.BTN_SHIFT_UP, Proto.BTN_SHIFT_DOWN,
             Proto.BTN_LOOK_LEFT, Proto.BTN_LOOK_RIGHT, Proto.BTN_START, Proto.BTN_BACK,
@@ -720,7 +747,7 @@ public final class ControlView extends View {
                     return;
                 }
                 if (editResetRect.contains(x, y)) {
-                    prefs.btnList = "";
+                    prefs.setBtnList("");
                     prefs.save();
                     buildButtons();
                     computeLayout();
