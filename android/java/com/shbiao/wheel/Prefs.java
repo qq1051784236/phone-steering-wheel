@@ -24,12 +24,15 @@ public final class Prefs {
     public float deadzone = 0.01f;
     /** 体感转向灵敏度 0.10~2.00（1.0 = 转约 32° 满舵；0.30 = 约 107° 满舵） */
     public float tiltSensitivity = 0.30f;
+    /** 输出补偿：把轴值整体抬起来，跳过游戏自身的转向死区（0~0.40） */
+    public float deadzoneComp = 0f;
 
     // 各档独立存档
     private int angleP0 = 270, angleP1 = 180;
     private float sensP0 = 1.35f, sensP1 = 1.0f;
     private float dzP0 = 0.01f, dzP1 = 0.0f;
     private float tiltP0 = 0.30f, tiltP1 = 1.20f;
+    private float compP0 = 0.0f, compP1 = 0.22f;
 
     public boolean autoCenter = true;
     /** 自动回正强度 0.3~1.5 */
@@ -96,11 +99,13 @@ public final class Prefs {
             sensP0 = sensitivity;
             dzP0 = deadzone;
             tiltP0 = tiltSensitivity;
+            compP0 = deadzoneComp;
         } else {
             angleP1 = maxAngle;
             sensP1 = sensitivity;
             dzP1 = deadzone;
             tiltP1 = tiltSensitivity;
+            compP1 = deadzoneComp;
         }
     }
 
@@ -110,11 +115,13 @@ public final class Prefs {
             sensitivity = sensP0;
             deadzone = dzP0;
             tiltSensitivity = tiltP0;
+            deadzoneComp = compP0;
         } else {
             maxAngle = angleP1;
             sensitivity = sensP1;
             deadzone = dzP1;
             tiltSensitivity = tiltP1;
+            deadzoneComp = compP1;
         }
         if (maxAngle < 30 || maxAngle > 360) maxAngle = 180;
     }
@@ -134,6 +141,8 @@ public final class Prefs {
         dzP1 = sp.getFloat("dzP1", 0.0f);
         tiltP0 = sp.getFloat("tiltP0", sp.getFloat("tiltSensitivity", 0.30f));
         tiltP1 = sp.getFloat("tiltP1", 1.20f);
+        compP0 = sp.getFloat("compP0", 0.0f);
+        compP1 = sp.getFloat("compP1", 0.22f);
         loadProfileValues();
 
         autoCenter = sp.getBoolean("autoCenter", true);
@@ -179,6 +188,8 @@ public final class Prefs {
                 .putFloat("dzP1", dzP1)
                 .putFloat("tiltP0", tiltP0)
                 .putFloat("tiltP1", tiltP1)
+                .putFloat("compP0", compP0)
+                .putFloat("compP1", compP1)
                 .putBoolean("autoCenter", autoCenter)
                 .putFloat("centerStrength", centerStrength)
                 .putBoolean("haptics", haptics)
@@ -208,6 +219,8 @@ public final class Prefs {
         sensP1 = 1.0f;
         dzP1 = 0.0f;
         tiltP1 = 1.20f;
+        compP0 = 0.0f;
+        compP1 = 0.22f;
         loadProfileValues();
         autoCenter = true;
         centerStrength = 1.0f;

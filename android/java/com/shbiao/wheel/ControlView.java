@@ -1386,6 +1386,15 @@ public final class ControlView extends View {
             n = sign * (float) Math.pow(over, prefs.sensitivity);
         }
 
+        // 输出补偿：把轴值整体抬起，跳过游戏自身的转向死区
+        // （比如地平线5 前 ~22% 的摇杆行程是不动的，补偿后 1° 的倾斜就能越过它）
+        float comp = Proto.clamp(prefs.deadzoneComp, 0f, 0.4f);
+        if (comp > 0.0001f && Math.abs(n) > 0.0001f) {
+            float sign = n < 0 ? -1f : 1f;
+            float abs = Math.abs(n);
+            n = sign * (comp + abs * (1f - comp));
+        }
+
         net.steer = Math.round(n * 32767f);
         net.throttle = Math.round(throttle * 1000f);
         net.brake = Math.round(brake * 1000f);

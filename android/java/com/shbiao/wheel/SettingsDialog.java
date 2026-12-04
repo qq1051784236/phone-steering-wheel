@@ -192,6 +192,10 @@ public final class SettingsDialog {
         box.addView(swTilt);
         final Seek tiltSens = new Seek(ctx, "体感灵敏度（越大越灵敏）", 0.10f, 2.00f, prefs.tiltSensitivity, "0.00", "×");
         box.addView(tiltSens.root);
+        // 游戏死区补偿：跳过游戏自身的转向空程（地平线5 建议 20~25%）
+        final Seek comp = new Seek(ctx, "游戏死区补偿（跳过游戏自身的空程）", 0f, 40f,
+                prefs.deadzoneComp * 100f, "0", "%");
+        box.addView(comp.root);
 
         // ---- 手感 ----
         box.addView(header(ctx, "手感与显示"));
@@ -249,6 +253,7 @@ public final class SettingsDialog {
                         prefs.centerStrength = strength.value();
                         prefs.tiltEnabled = swTilt.isChecked();
                         prefs.tiltSensitivity = tiltSens.value();
+                        prefs.deadzoneComp = comp.value() / 100f;
                         if (rgHz.getCheckedRadioButtonId() > 0) {
                             prefs.sendHz = rgHz.getCheckedRadioButtonId();
                         }
